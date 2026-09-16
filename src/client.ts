@@ -81,8 +81,8 @@ export class Liqo implements LiqoClientLike {
       response: new Set(),
       error: new Set(),
     };
-    this.baseUrl = options.baseUrl ?? (this.environment === 'production' ? 'https://api.liqo.dev' : 'http://localhost:3000');
-    this.checkoutBaseUrl = options.checkoutBaseUrl ?? 'https://checkout.liqo.dev';
+    this.baseUrl = options.baseUrl ?? (this.environment === 'production' ? 'https://api.liqo.network' : 'http://localhost:3000');
+    this.checkoutBaseUrl = options.checkoutBaseUrl ?? 'https://checkout.liqo.network';
 
     this.requester = createRequester({
       apiKey,

@@ -95,7 +95,7 @@ export function normalizePayResponse(
   const fiatIntent = asRecord(record['fiat_intent']);
   const fiatIntentId = readString(fiatIntent, 'id');
   const legacyPaymentUrl = readString(record, 'payment_url', 'paymentUrl');
-  const checkoutBaseUrl = config.checkoutBaseUrl ?? 'https://checkout.liqo.dev';
+  const checkoutBaseUrl = config.checkoutBaseUrl ?? 'https://checkout.liqo.network';
 
   return {
     transactionId: readString(record, 'transaction_id', 'transactionId', 'id') ?? '',

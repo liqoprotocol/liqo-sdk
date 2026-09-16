@@ -69,7 +69,7 @@ describe('Liqo SDK Sprint 7', () => {
       data: {
         success: true,
         data: {
-          checkoutUrl: 'https://checkout.liqo.dev/pay/cs_123',
+          checkoutUrl: 'https://checkout.liqo.network/pay/cs_123',
           session: publicSession,
         },
       },
@@ -90,7 +90,7 @@ describe('Liqo SDK Sprint 7', () => {
         },
       }
     );
-    expect(result.checkoutUrl).toBe('https://checkout.liqo.dev/pay/cs_123');
+    expect(result.checkoutUrl).toBe('https://checkout.liqo.network/pay/cs_123');
     expect(result.session).toEqual(publicSession);
   });
 
@@ -177,7 +177,7 @@ describe('Liqo SDK Sprint 7', () => {
       data: {
         success: true,
         data: {
-          checkoutUrl: 'https://checkout.liqo.dev/pay/cs_123',
+          checkoutUrl: 'https://checkout.liqo.network/pay/cs_123',
           session: publicSession,
         },
       },

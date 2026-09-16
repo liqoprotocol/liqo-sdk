@@ -62,7 +62,7 @@ Gate for publishing `@liqo/sdk` to npm. Do not publish until every **Blocker** i
 
 - [ ] GitHub description + topics set (see [SDK_AUDIT_REPORT.md](./SDK_AUDIT_REPORT.md#suggested-github-metadata)).
 - [ ] `repository.url` matches the real repo (`liqoprotocol/liqo-sdk`).
-- [ ] Confirm production API domain used in docs (`api.liqo.dev`) vs marketing domain (`liqo.network`).
+- [x] Production API domain resolved: `liqo.network` is used across the board (API, checkout, dashboard, marketing) — no more `api.liqo.dev`/`liqo.network` split.
 
 ## ✅ Security review
 

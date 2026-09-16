@@ -16,7 +16,7 @@ Throws `LiqoSdkError` if `apiKey` is empty.
 |---|---|---|---|
 | `environment` | `'sandbox' \| 'production'` | `'sandbox'` | Selects default base URLs |
 | `baseUrl` | `string` | env-based | Override API base URL |
-| `checkoutBaseUrl` | `string` | `https://checkout.liqo.dev` | Override checkout base URL |
+| `checkoutBaseUrl` | `string` | `https://checkout.liqo.network` | Override checkout base URL |
 | `timeoutMs` | `number` | `15000` | Per-request timeout (`timeout` is an alias) |
 | `retryAttempts` | `number` | `3` | Retries on network errors / `429` |
 | `webhookSecret` | `string` | – | Enables `webhooks.verify()` |

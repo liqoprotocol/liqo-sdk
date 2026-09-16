@@ -119,9 +119,9 @@ const liqo = new Liqo('sk_live_...', {
 });
 ```
 
-**Base URLs** (defaults): `sandbox` → `http://localhost:3000`, `production` → `https://api.liqo.dev`. Override with `baseUrl` if you point at a different environment.
+**Base URLs** (defaults): `sandbox` → `http://localhost:3000`, `production` → `https://api.liqo.network`. Override with `baseUrl` if you point at a different environment.
 
-> **Note on domains:** the Liqo API and hosted checkout currently use the `liqo.dev` domain (the platform source of truth). The marketing site lives at `liqo.network`. Confirm the correct base URL for your account in your dashboard.
+> **Note on domains:** Liqo uses the `liqo.network` domain across the board — API, hosted checkout, dashboard, and marketing site. Confirm the correct base URL for your account in your dashboard.
 
 ## Creating Payments
 
