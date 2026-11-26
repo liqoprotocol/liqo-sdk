@@ -1,6 +1,11 @@
 # @liqo/sdk Documentation
 
-The official SDK for **Liqo — Global Payments Infrastructure for Modern Businesses.** Accept payments in any supported currency and settle in the asset you choose, from a Node.js backend.
+> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
+
+The official SDK for **Liqo.** Call the API from a Node.js backend.
 
 ## Start Here
 

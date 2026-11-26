@@ -1,9 +1,14 @@
 # FAQ
 
+> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
+
 ## General
 
 **What is Liqo?**
-Global Payments Infrastructure for Modern Businesses — accept payments in fiat, stablecoins, or crypto and settle in the asset you want, through a single API. See [Introduction](./INTRODUCTION.md).
+Payment and liquidity routing infrastructure on Stellar, still being validated on Testnet. See [Introduction](./INTRODUCTION.md).
 
 **Is this SDK server-side or client-side?**
 Server-side (Node.js 18+). Never use it or your API key in a browser or mobile app.
@@ -14,10 +19,10 @@ TypeScript and JavaScript on Node.js. Edge runtimes need Node compatibility — 
 ## Payments
 
 **What currencies can customers pay in?**
-`NGN`, `GHS`, `ZAR`, `USD`, `EUR`, `GBP`.
+None at present. Fiat collection and conversion are unavailable.
 
 **What assets can I settle in?**
-`USDC`, `USDT`, `XLM`, `ETH`, `BTC`, `SOL`.
+`USDC` and `XLM` on Stellar.
 
 **What's the difference between `pay()` and `checkout.sessions.create()`?**
 `pay()` is a friendlier wrapper (uses `fromCurrency`/`toWallet`) that calls `checkout.sessions.create()` (canonical `fromAsset`/`recipientWallet`). Both create the same hosted checkout session.

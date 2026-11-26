@@ -13,5 +13,12 @@ export type {
   VerifiedWebhookEvent,
   WebhookVerifyParams,
 } from './types';
-export { LiqoApiError, LiqoSdkError } from './utils/request';
+export {
+  LiqoApiError,
+  LiqoSdkError,
+  LiqoUnavailableError,
+  LiqoProviderUnavailableError,
+  LiqoUnsupportedProviderError,
+} from './utils/request';
+export type { ErrorDetails } from './utils/request';
 export { isTerminalStatus } from './utils/normalize';

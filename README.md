@@ -2,9 +2,7 @@
 
 # @liqo/sdk
 
-**The official TypeScript & JavaScript SDK for Liqo — Global Payments Infrastructure for Modern Businesses.**
-
-Accept payments from anywhere, in any supported currency, and settle in the asset you choose — through a single API.
+**The official TypeScript & JavaScript SDK for the Liqo API.**
 
 [![npm version](https://img.shields.io/badge/npm-%40liqo%2Fsdk-0FFD41.svg?style=flat-square)](https://www.npmjs.com/package/@liqo/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0FFD41.svg?style=flat-square)](./LICENSE)
@@ -16,6 +14,11 @@ Accept payments from anywhere, in any supported currency, and settle in the asse
 </div>
 
 ---
+
+> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
 
 ## Table of Contents
 
@@ -43,13 +46,11 @@ Accept payments from anywhere, in any supported currency, and settle in the asse
 
 ## What is Liqo?
 
-**Liqo is Global Payments Infrastructure for Modern Businesses.** A business integrates Liqo once and can then accept payments in local fiat, stablecoins, or crypto and settle in the asset they actually want — without holding reserves, running a treasury, or integrating providers directly.
-
-This SDK is the fastest way to add Liqo payments to a **Node.js backend**.
+Liqo is building payment and liquidity routing infrastructure on Stellar. This SDK calls the Liqo API from a **Node.js backend**.
 
 ## Why the SDK?
 
-- ⚡ **One call to accept a payment** — create a hosted checkout session and redirect your customer.
+- ⚡ **Typed rejections** — an unavailable provider or corridor throws; it is never reported as a payment.
 - 🔤 **Type-safe** — request and response types are derived from Liqo's canonical contracts.
 - 🔐 **Secure webhooks** — verify signed events with a single method (`liqo.webhooks.verify`).
 - 🔁 **Resilient by default** — automatic retries with backoff, timeouts, and idempotency keys on writes.
@@ -69,7 +70,7 @@ yarn add @liqo/sdk
 
 ## Quick Start
 
-Accept your first payment in under five minutes.
+The request shape for a hosted checkout session. Fiat checkout is currently unavailable.
 
 ```ts
 import { Liqo } from '@liqo/sdk';
@@ -149,8 +150,8 @@ const checkout = await liqo.pay({
 | Field | Accepted values |
 |---|---|
 | `fromCurrency` | `NGN`, `GHS`, `ZAR`, `USD`, `EUR`, `GBP` |
-| `toAsset` | `USDC`, `USDT`, `XLM`, `ETH`, `BTC`, `SOL` |
-| `targetChain` | `stellar`, `solana`, `ethereum` |
+| `toAsset` | `USDC`, `XLM` |
+| `targetChain` | `stellar` |
 | `method` | `bank_transfer`, `card` |
 
 The wallet is validated client-side against the target chain before the request is sent.
@@ -236,6 +237,10 @@ The SDK verifies `HMAC-SHA256(sha256(webhookSecret), \`${timestamp}.${rawBody}\`
 
 ## Error Handling
 
+`PROVIDER_UNAVAILABLE` and `UNSUPPORTED_PROVIDER` throw `LiqoProviderUnavailableError` and
+`LiqoUnsupportedProviderError`, both subclasses of `LiqoUnavailableError`. Nothing was charged or
+converted, and retrying will not help. `err.details` holds the server's code, message and request ID.
+
 Every API error is thrown as a typed `LiqoApiError`; client-side/validation errors are `LiqoSdkError` (a subclass).
 
 ```ts
@@ -273,7 +278,7 @@ It uses Node's `crypto` and `Buffer` (for idempotency keys and webhook verificat
 
 ## How Stellar Fits In
 
-Liqo settles payments on the **Stellar network** — fast (seconds), low-cost, and stablecoin-native — so your customers' money arrives quickly and cheaply. As a developer you don't touch the blockchain: you call `pay()` and Liqo handles routing and settlement.
+Liqo targets the **Stellar network** for settlement. Today that is limited to XLM and USDC on Testnet.
 
 > **Current implementation:** Liqo currently leverages Stellar's existing network capabilities for settlement and payment infrastructure.
 > **Future roadmap:** programmable payment workflows powered by Soroban, where they provide clear value.
@@ -318,4 +323,4 @@ Contributions are welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md) and our [
 
 [MIT](./LICENSE) © Liqo
 
-<div align="center"><sub>Global Payments Infrastructure for Modern Businesses · <a href="https://liqo.network">liqo.network</a></sub></div>
+<div align="center"><sub><a href="https://liqo.network">liqo.network</a></sub></div>

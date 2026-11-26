@@ -1,5 +1,10 @@
 # Payments
 
+> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
+
 `liqo.pay(params)` is the recommended way to accept a payment. It validates your input, creates a hosted checkout session (`POST /checkout/sessions`), and returns a URL to redirect your customer to.
 
 ## Basic usage
@@ -26,12 +31,12 @@ const checkout = await liqo.pay({
 |---|---|---|---|
 | `amount` | `number` | ✅ | Amount in `fromCurrency`, must be > 0 |
 | `fromCurrency` | enum | ✅ | `NGN` `GHS` `ZAR` `USD` `EUR` `GBP` |
-| `toAsset` | enum | ✅ | `USDC` `USDT` `XLM` `ETH` `BTC` `SOL` |
+| `toAsset` | enum | ✅ | `USDC` `XLM` |
 | `toWallet` | `string` | ✅ | Destination wallet; validated against `targetChain` |
 | `payerEmail` | `string` | ✅ | Customer email (valid format) |
 | `successUrl` | `string` | ✅ | Redirect on success (http/https) |
 | `cancelUrl` | `string` | ✅ | Redirect on cancel (http/https) |
-| `targetChain` | enum | – | `stellar` (default inferred) `solana` `ethereum` |
+| `targetChain` | enum | – | `stellar` |
 | `method` | enum | – | `bank_transfer` `card` |
 | `sourceCountry` | `string` | – | ISO country (2–3 chars) |
 | `expiresInMinutes` | `number` | – | 5–1440 |

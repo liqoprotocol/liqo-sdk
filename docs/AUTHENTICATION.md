@@ -1,5 +1,10 @@
 # Authentication
 
+> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
+> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
+> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
+> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
+
 Liqo authenticates every request with an **API key** sent as a Bearer token. The SDK attaches it automatically.
 
 ## Providing your key
