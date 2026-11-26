@@ -1,3 +1,5 @@
+> Historical document. Its positioning statements do not describe current availability; see the README.
+
 # @liqo/sdk — Audit Report
 
 **Date:** 2026-07-13 (audit) · updated 2026-07-13 (release-blocker resolution — see §Packaging)

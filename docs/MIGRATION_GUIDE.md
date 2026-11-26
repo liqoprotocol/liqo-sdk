@@ -45,7 +45,7 @@ They throw for hosted checkout sessions (checkout responses don't expose interna
 
 ### Package metadata
 
-`@liqo/sdk` is now described as *Global Payments Infrastructure for Modern Businesses*. No import paths changed.
+No import paths changed.
 
 ## Deprecation policy
 
