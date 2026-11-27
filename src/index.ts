@@ -19,6 +19,7 @@ export {
   LiqoUnavailableError,
   LiqoProviderUnavailableError,
   LiqoUnsupportedProviderError,
+  LiqoCapabilityDisabledError,
 } from './utils/request';
 export type { ErrorDetails } from './utils/request';
 export { isTerminalStatus } from './utils/normalize';

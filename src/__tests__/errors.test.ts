@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Liqo, LiqoApiError, LiqoProviderUnavailableError, LiqoUnavailableError, LiqoUnsupportedProviderError } from '../index';
+import { Liqo, LiqoApiError, LiqoProviderUnavailableError, LiqoUnavailableError, LiqoUnsupportedProviderError, LiqoCapabilityDisabledError } from '../index';
 
 jest.mock('axios');
 
@@ -19,6 +19,7 @@ describe('unavailable errors', () => {
   it.each([
     ['PROVIDER_UNAVAILABLE', LiqoProviderUnavailableError],
     ['UNSUPPORTED_PROVIDER', LiqoUnsupportedProviderError],
+    ['CAPABILITY_DISABLED', LiqoCapabilityDisabledError],
   ])('throws a typed %s with details, without retrying', async (code, type) => {
     http.get.mockRejectedValue(rejection(code));
 

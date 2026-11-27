@@ -69,11 +69,22 @@ export class LiqoUnsupportedProviderError extends LiqoUnavailableError {
   }
 }
 
+/** `CAPABILITY_DISABLED`: the operation (a payout, a rerun) is switched off. */
+export class LiqoCapabilityDisabledError extends LiqoUnavailableError {
+  declare readonly code: 'CAPABILITY_DISABLED';
+
+  constructor(message: string, options: ApiErrorOptions & { details?: ErrorDetails } = {}) {
+    super(message, { ...options, code: 'CAPABILITY_DISABLED' });
+    this.name = 'LiqoCapabilityDisabledError';
+  }
+}
+
 /** Builds the most specific error class for a server error code. */
 function apiError(message: string, options: ApiErrorOptions & { details?: ErrorDetails }): LiqoApiError {
   const { details, ...base } = options;
   if (base.code === 'PROVIDER_UNAVAILABLE') return new LiqoProviderUnavailableError(message, options);
   if (base.code === 'UNSUPPORTED_PROVIDER') return new LiqoUnsupportedProviderError(message, options);
+  if (base.code === 'CAPABILITY_DISABLED') return new LiqoCapabilityDisabledError(message, options);
   return new LiqoApiError(message, base);
 }
 
