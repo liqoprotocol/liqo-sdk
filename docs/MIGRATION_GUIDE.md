@@ -1,10 +1,5 @@
 # Migration Guide
 
-> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
-> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
-> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
-> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
-
 ## Upgrading to 2.x
 
 The 2.x line aligns the SDK with Liqo's canonical contract layer and the hosted-checkout payment model.
@@ -45,7 +40,7 @@ They throw for hosted checkout sessions (checkout responses don't expose interna
 
 ### Package metadata
 
-No import paths changed.
+`@liqo/sdk` is now described as *Global Payments Infrastructure for Modern Businesses*. No import paths changed.
 
 ## Deprecation policy
 

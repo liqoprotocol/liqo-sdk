@@ -1,5 +1,3 @@
-> Historical document. Its positioning statements do not describe current availability; see the README.
-
 # SDK Public Release Checklist
 
 Gate for publishing `@liqo/sdk` to npm. Do not publish until every **Blocker** is resolved.

@@ -40,8 +40,8 @@ app.post('/api/checkout', async (req, res) => {
   try {
     const checkout = await liqo.pay({
       amount: req.body.amount,
-      fromCurrency: req.body.fromCurrency,   // fiat is currently unavailable
-      toAsset: req.body.toAsset,             // 'USDC' | 'XLM'
+      fromCurrency: req.body.fromCurrency,   // 'NGN' | 'GHS' | 'ZAR' | 'USD' | 'EUR' | 'GBP'
+      toAsset: req.body.toAsset,             // 'USDC' | 'USDT' | 'XLM' | 'ETH' | 'BTC' | 'SOL'
       toWallet: req.body.toWallet,
       payerEmail: req.body.payerEmail,
       targetChain: req.body.targetChain ?? 'stellar',

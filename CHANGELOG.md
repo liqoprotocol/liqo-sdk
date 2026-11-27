@@ -12,7 +12,6 @@ The 2.0 line aligns the SDK with Liqo's canonical contract layer and the hosted-
 ### Changed since the 2.0 draft
 - Added `LiqoUnavailableError`, `LiqoProviderUnavailableError` and `LiqoUnsupportedProviderError`.
 - A `success: false` response is now thrown even when the HTTP status is 2xx.
-- Documentation now states what is currently available.
 - Removed a stale local dependency from the lockfile so `npm ci` works.
 
 ### Added

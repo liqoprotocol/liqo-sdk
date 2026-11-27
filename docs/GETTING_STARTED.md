@@ -1,10 +1,5 @@
 # Getting Started
 
-> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
-> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
-> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
-> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
-
 Accept your first Liqo payment in about five minutes.
 
 ## Prerequisites

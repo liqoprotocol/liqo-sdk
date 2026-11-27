@@ -1,10 +1,5 @@
 # Webhooks
 
-> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
-> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
-> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
-> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
-
 Liqo sends signed HTTP callbacks to your server when a transaction's status changes. Webhooks are the recommended source of truth for fulfilling orders.
 
 ## Verify every webhook

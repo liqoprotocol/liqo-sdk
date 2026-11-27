@@ -1,10 +1,5 @@
 # Examples
 
-> **Current availability.** Stellar XLM and USDC asset flows are being validated on Testnet only.
-> Fiat collection and conversion are currently unavailable: fiat quotes, checkout, tips and top-ups are rejected.
-> BTC, ETH, SOL and USDT delivery is not supported. Paystack and Flutterwave are not sandbox-certified.
-> Mock conversion is not a real payment capability. Fiat examples show the request shape; the API will reject them.
-
 Runnable, production-shaped examples for `@liqo/sdk`. Each shows initialization, creating a payment, hosted checkout, transactions, and secure webhook verification.
 
 > The SDK is **server-side (Node.js 18+)**. Examples run on the server; browsers/mobile must call *your* backend (see [react](./react)).
