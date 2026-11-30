@@ -116,7 +116,7 @@ describe('Liqo SDK Sprint 7', () => {
         data: {
           fromAsset: 'NGN',
           toAsset: 'USDC',
-          inputAmount: 1500,
+          inputAmount: '1500.0000000',
           estimatedOutput: 1,
           fee: 10,
           expiresAt: '2099-01-01T00:00:00.000Z',
@@ -133,14 +133,14 @@ describe('Liqo SDK Sprint 7', () => {
     });
 
     expect(mockHttp.get).toHaveBeenCalledWith(
-      '/quote?fromAsset=NGN&toAsset=USDC&amount=1500&targetChain=stellar',
+      '/quote?fromAsset=NGN&toAsset=USDC&amount=1500.0000000&targetChain=stellar',
       undefined
     );
     expect(mockHttp.post).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       fromCurrency: 'NGN',
       toAsset: 'USDC',
-      inputAmount: 1500,
+      inputAmount: '1500.0000000',
     });
   });
 
@@ -215,9 +215,10 @@ describe('Liqo SDK Sprint 7', () => {
         data: {
           id: 'tx_123',
           status: 'completed',
-          amount: 1500,
+          state: 'completed',
+          amount: '1500.0000000',
           destinationAsset: 'USDC',
-          actualOutput: 1490,
+          actualOutput: '1490.0000000',
           providerRefs: {
             finalSettlement: {
               txHash: 'stellar_hash_1',
@@ -234,9 +235,9 @@ describe('Liqo SDK Sprint 7', () => {
     expect(result).toMatchObject({
       transactionId: 'tx_123',
       status: 'completed',
-      amount: 1500,
+      amount: '1500.0000000',
       asset: 'USDC',
-      actualOutput: 1490,
+      actualOutput: '1490.0000000',
       txHash: 'stellar_hash_1',
     });
   });

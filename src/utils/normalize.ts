@@ -1,4 +1,4 @@
-import { QuoteResponse, TransactionResponse } from '../types';
+import { QuoteResponse, TransactionResponse, TransactionState } from '../types';
 
 interface LegacyPayResponse {
   transactionId: string;
@@ -36,6 +36,13 @@ function readNumber(record: Record<string, unknown>, ...keys: string[]): number 
   }
   return undefined;
 }
+
+/** A money value exactly as sent. Never parsed. */
+function readAmount(record: Record<string, unknown>, ...keys: string[]): string | null {
+  return readString(record, ...keys) ?? null;
+}
+
+const STATES: TransactionState[] = ['awaiting_deposit', 'expired', 'processing', 'verifying', 'held', 'completed', 'failed'];
 
 function readEstimatedTime(record: Record<string, unknown>): number | undefined {
   const route = asRecord(record['routeUsed'] ?? record['route_used']);
@@ -121,31 +128,40 @@ export function normalizeQuoteResponse(payload: unknown): QuoteResponse {
   return {
     fromCurrency: readString(record, 'from_asset', 'fromAsset') ?? '',
     toAsset: readString(record, 'to_asset', 'toAsset', 'destination_asset', 'destinationAsset') ?? '',
-    inputAmount: readNumber(record, 'input_amount', 'inputAmount', 'amount') ?? 0,
-    estimatedOutput: readNumber(record, 'estimated_output', 'estimatedOutput') ?? 0,
-    fee: readNumber(record, 'fee') ?? 0,
+    inputAmount: readAmount(record, 'input_amount', 'inputAmount', 'amount') ?? '',
+    estimatedOutput: readAmount(record, 'estimated_output', 'estimatedOutput') ?? '',
+    fee: readAmount(record, 'fee') ?? '',
+    feeAsset: readString(record, 'feeAsset', 'fee_asset'),
     expiresAt: readString(record, 'expires_at', 'expiresAt') ?? null,
-    type: 'swap',
-    estimatedTimeMs: readEstimatedTime(record),
+    indicative: true,
   };
 }
 
 export function normalizeTransactionResponse(payload: unknown): TransactionResponse {
   const record = asRecord(payload);
-  const status = normalizeStatus(readString(record, 'status'));
+  const reported = readString(record, 'state') as TransactionState | undefined;
+  // Without a recognised state from the server, nothing is assumed delivered.
+  const state: TransactionState = reported && STATES.includes(reported) ? reported : 'verifying';
+  // "completed" requires both the status and the verified state.
+  const claimed = normalizeStatus(readString(record, 'status'));
+  const status = claimed === 'completed' && state !== 'completed' ? 'pending' : claimed;
   const failureReason = readFailureReason(record);
 
   return {
     transactionId: readString(record, 'transaction_id', 'transactionId', 'id') ?? '',
     status,
-    amount: readNumber(record, 'amount') ?? 0,
+    state,
+    amount: readAmount(record, 'amount'),
+    fee: readAmount(record, 'fee'),
+    feeAsset: readString(record, 'feeAsset', 'fee_asset') ?? null,
+    deliveryVerification: readString(record, 'delivery_verification') as 'unverified_shared_settlement' | undefined,
     asset:
       readString(record, 'destinationAsset', 'destination_asset', 'to_asset', 'asset') ??
       readString(record, 'sourceAsset', 'source_asset') ??
       '',
-    estimatedOutput: readNumber(record, 'estimated_output', 'estimatedOutput'),
-    actualOutput: readNumber(record, 'actual_output', 'actualOutput'),
-    txHash: readTxHash(record),
+    estimatedOutput: readAmount(record, 'estimated_output', 'estimatedOutput'),
+    actualOutput: state === 'completed' ? readAmount(record, 'actual_output', 'actualOutput') : null,
+    txHash: state === 'completed' ? readTxHash(record) : null,
     type: 'swap',
     estimatedTimeMs: readEstimatedTime(record),
     error: status === 'failed'

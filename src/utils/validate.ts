@@ -1,3 +1,4 @@
+import { toAmount } from './amount';
 import { PayParams, QuoteParams } from '../types';
 import { LiqoSdkError } from './request';
 
@@ -43,7 +44,7 @@ function validateUrl(value: string | undefined, fieldName: string): void {
 }
 
 export function validateQuoteParams(params: QuoteParams): void {
-  validateAmount(params.amount);
+  toAmount(params.amount);
   validateAsset(params.fromCurrency, 'fromCurrency');
   validateAsset(params.toAsset, 'toAsset');
 }

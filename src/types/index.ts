@@ -48,7 +48,8 @@ export interface CheckoutSessionCreateResponse {
 }
 
 export interface QuoteParams {
-  amount: number;
+  /** Prefer a decimal string. */
+  amount: string | number;
   fromCurrency: string;
   toAsset: string;
   targetChain?: 'stellar' | 'solana' | 'ethereum';
@@ -59,22 +60,75 @@ export type PayResponse = CheckoutSessionCreateResponse;
 export interface QuoteResponse {
   fromCurrency: string;
   toAsset: string;
-  inputAmount: number;
-  estimatedOutput: number;
-  fee: number;
+  /** Decimal strings. This quote is indicative: only convert() returns a firm one. */
+  inputAmount: string;
+  estimatedOutput: string;
+  fee: string;
+  feeAsset?: string;
   expiresAt: string | null;
-  type?: 'swap' | 'payout' | 'onramp';
-  estimatedTimeMs?: number;
+  indicative: true;
 }
+
+export interface ConvertParams {
+  fromAsset: 'XLM' | 'USDC';
+  toAsset: 'XLM' | 'USDC';
+  amount: string | number;
+  recipientWallet: string;
+  metadata?: Record<string, unknown>;
+}
+
+export interface FirmQuote {
+  quoteId: string;
+  sourceAsset: string;
+  destinationAsset: string;
+  sourceIssuer: string | null;
+  destinationIssuer: string | null;
+  network: 'stellar:testnet' | 'stellar:public';
+  inputAmount: string;
+  swapAmount?: string;
+  estimatedOutput: string;
+  minimumOutput: string;
+  fee: { asset: string; base: string; percentage: string; total: string; baseFeeUsd: string; rateSource: string };
+  expiresAt: string;
+}
+
+export interface DepositInstructions {
+  network: 'stellar';
+  address: string;
+  memo: string;
+  asset: string;
+  assetIssuer: string | null;
+  amount: string;
+  expiresAt: string;
+}
+
+export interface FirmConversion {
+  transactionId: string;
+  status: 'awaiting_deposit';
+  quote: FirmQuote;
+  deposit: DepositInstructions;
+  checkoutUrl?: string;
+}
+
+/**
+ * What is established about a transaction. Treat only `completed` as delivered.
+ */
+export type TransactionState = 'awaiting_deposit' | 'expired' | 'processing' | 'verifying' | 'held' | 'completed' | 'failed';
 
 export interface TransactionResponse {
   transactionId: string;
   status: TransactionStatus | string;
-  amount: number;
+  state: TransactionState;
+  /** Decimal strings; null when unknown, never zero. */
+  amount: string | null;
   asset: string;
-  estimatedOutput?: number;
-  actualOutput?: number;
+  estimatedOutput: string | null;
+  actualOutput: string | null;
+  fee: string | null;
+  feeAsset: string | null;
   txHash: string | null;
+  /** Set when delivery cannot be verified for this record. */
+  deliveryVerification?: 'unverified_shared_settlement';
   type: 'swap' | 'payout' | 'onramp';
   estimatedTimeMs?: number;
   error?: {
@@ -94,6 +148,8 @@ export interface RequestOptions {
   query?: Record<string, string | number | boolean | undefined>;
   headers?: Record<string, string>;
   idempotencyKey?: string;
+  /** false: never repeat this request automatically. */
+  retry?: boolean;
 }
 
 export interface InternalPayPayload {

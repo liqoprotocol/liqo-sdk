@@ -260,7 +260,7 @@ export function createRequester(config: {
             attempt,
           });
 
-          if (shouldRetry(error) && attempt < config.retryAttempts) {
+          if (options?.retry !== false && shouldRetry(error) && attempt < config.retryAttempts) {
             await sleep(300 * 2 ** (attempt - 1));
             continue;
           }
@@ -302,4 +302,16 @@ export function createRequester(config: {
       return request<T>('post', path, body, options);
     },
   };
+}
+
+/**
+ * Whether the same request may reasonably be sent again later. It says nothing
+ * about whether an earlier attempt had an effect: for convert(), check your
+ * transactions first.
+ */
+export function isRetryable(error: unknown): boolean {
+  if (!(error instanceof LiqoApiError)) return false;
+  const { statusCode, code } = error as { statusCode?: number; code?: string };
+  if (code === 'CAPABILITY_DISABLED' || code === 'UNSUPPORTED_PROVIDER' || code === 'UNSUPPORTED_PAIR') return false;
+  return statusCode === undefined || [429, 502, 503, 504].includes(statusCode);
 }

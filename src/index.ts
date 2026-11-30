@@ -8,6 +8,11 @@ export type {
   PayResponse,
   QuoteParams,
   QuoteResponse,
+  ConvertParams,
+  FirmConversion,
+  FirmQuote,
+  DepositInstructions,
+  TransactionState,
   TransactionResponse,
   VerifiedLiqoWebhookEvent,
   VerifiedWebhookEvent,
@@ -20,6 +25,7 @@ export {
   LiqoProviderUnavailableError,
   LiqoUnsupportedProviderError,
   LiqoCapabilityDisabledError,
+  isRetryable,
 } from './utils/request';
 export type { ErrorDetails } from './utils/request';
 export { isTerminalStatus } from './utils/normalize';
