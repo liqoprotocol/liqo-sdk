@@ -2,9 +2,9 @@
 
 # @liqo/sdk
 
-**The official TypeScript & JavaScript SDK for Liqo — Global Payments Infrastructure for Modern Businesses.**
+**The official TypeScript & JavaScript SDK for Liqo — liquidity routing infrastructure.**
 
-Accept payments from anywhere, in any supported currency, and settle in the asset you choose — through a single API.
+Convert between XLM and USDC on Stellar with one call. Liqo routes the conversion, so you do not manage token reserves.
 
 [![npm version](https://img.shields.io/badge/npm-%40liqo%2Fsdk-0FFD41.svg?style=flat-square)](https://www.npmjs.com/package/@liqo/sdk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0FFD41.svg?style=flat-square)](./LICENSE)
@@ -17,6 +17,8 @@ Accept payments from anywhere, in any supported currency, and settle in the asse
 
 ---
 
+> **Current release status: Testnet only.** The only supported conversions are **XLM ↔ USDC on the Stellar Testnet**. Fiat currencies, other assets, other chains, hosted checkout, `pay()` and payouts are **not available** in this release. Do not use real funds. Failed or mismatched deposits are held and handled manually; there is no automatic refund.
+
 ## Table of Contents
 
 - [What is Liqo?](#what-is-liqo)
@@ -25,8 +27,8 @@ Accept payments from anywhere, in any supported currency, and settle in the asse
 - [Quick Start](#quick-start)
 - [Authentication](#authentication)
 - [Initializing the Client](#initializing-the-client)
-- [Creating Payments](#creating-payments)
-- [Hosted Checkout](#hosted-checkout)
+- [Converting XLM and USDC](#converting-xlm-and-usdc)
+- [Not available in this release](#not-available-in-this-release)
 - [Quotes](#quotes)
 - [Transactions](#transactions)
 - [Webhooks](#webhooks)
@@ -43,17 +45,17 @@ Accept payments from anywhere, in any supported currency, and settle in the asse
 
 ## What is Liqo?
 
-**Liqo is Global Payments Infrastructure for Modern Businesses.** A business integrates Liqo once and can then accept payments in local fiat, stablecoins, or crypto and settle in the asset they actually want — without holding reserves, running a treasury, or integrating providers directly.
+**Liqo is a liquidity routing API.** Your app calls `liqo.convert()`; Liqo returns a firm quote and deposit instructions, and once the deposit arrives it routes the conversion and sends the result to your recipient wallet. You do not hold reserves of several tokens or build swap infrastructure.
 
-This SDK is the fastest way to add Liqo payments to a **Node.js backend**.
+In this release that means XLM ↔ USDC on the Stellar Testnet. This SDK is the fastest way to use it from a **Node.js backend**.
 
 ## Why the SDK?
 
-- ⚡ **One call to accept a payment** — create a hosted checkout session and redirect your customer.
+- ⚡ **One call to start a conversion** — `liqo.convert()` returns a firm quote and deposit instructions.
 - 🔤 **Type-safe** — request and response types are derived from Liqo's canonical contracts.
+- 🧭 **Honest states** — `state` tells you what is established; only `completed` means delivered, and `heldReason` explains a held deposit.
 - 🔐 **Secure webhooks** — verify signed events with a single method (`liqo.webhooks.verify`).
 - 🔁 **Resilient by default** — automatic retries with backoff, timeouts, and idempotency keys on writes.
-- 🧭 **Great DX** — fluent, discoverable API surface with helpful, typed errors.
 
 ## Installation
 
@@ -69,123 +71,115 @@ yarn add @liqo/sdk
 
 ## Quick Start
 
-Accept your first payment in under five minutes.
+Start your first Testnet conversion.
 
 ```ts
 import { Liqo } from '@liqo/sdk';
 
 const liqo = new Liqo(process.env.LIQO_API_KEY!, { environment: 'sandbox' });
 
-// Create a hosted checkout session and redirect your customer to it.
-const checkout = await liqo.pay({
-  amount: 15000,
-  fromCurrency: 'NGN',            // what the customer pays in
-  toAsset: 'USDC',               // what you settle in
-  toWallet: 'G...RECIPIENT',     // destination wallet
-  payerEmail: 'customer@example.com',
-  targetChain: 'stellar',
-  successUrl: 'https://yourapp.com/success',
-  cancelUrl: 'https://yourapp.com/cancel',
+// 1. Ask for a firm quote and deposit instructions.
+const conversion = await liqo.convert({
+  fromAsset: 'XLM',
+  toAsset: 'USDC',
+  amount: '2',
+  recipientWallet: 'G...RECIPIENT', // Stellar Testnet address (must hold a USDC trustline)
 });
 
-console.log(checkout.checkoutUrl);     // → send your customer here
-console.log(checkout.session.token);   // → cs_… (use to look up status later)
+console.log(conversion.transactionId);
+console.log(conversion.quote.estimatedOutput, conversion.quote.expiresAt);
+console.log(conversion.deposit.address, conversion.deposit.memo);
+
+// 2. Send exactly `deposit.amount` of `deposit.asset` to `deposit.address`
+//    with the memo, before the quote expires.
+
+// 3. Wait for the outcome.
+const tx = await liqo.waitForCompletion(conversion.transactionId);
+console.log(tx.state, tx.heldReason);
 ```
+
+Send the **exact** amount, in the **right asset**, with the **memo**, before the quote expires. Anything else is held, not converted.
 
 ## Authentication
 
-Liqo authenticates with an **API key** sent as a Bearer token. You pass it when constructing the client; the SDK attaches it to every request.
+Liqo authenticates with an **API key** sent as a Bearer token. You pass it when constructing the client; the SDK attaches it to every request. `convert()` needs a project key with the `transactions.write` scope.
 
 ```ts
 const liqo = new Liqo(process.env.LIQO_API_KEY!);
 ```
 
-- Use a **test/sandbox** key while developing (`environment: 'sandbox'`, the default).
-- Switch to a **live** key with `environment: 'production'`.
-- **Never expose your API key in a browser or mobile app.** The SDK is for server-side use only. Frontends should call *your* backend, which uses the SDK. See [examples/react](./examples/react).
+- **Never expose your API key in a browser or mobile app.** The SDK is for server-side use only. Frontends should call *your* backend, which uses the SDK.
 
 ## Initializing the Client
 
 ```ts
 import { Liqo } from '@liqo/sdk';
 
-const liqo = new Liqo('sk_live_...', {
-  environment: 'production',      // 'sandbox' (default) | 'production'
+const liqo = new Liqo(process.env.LIQO_API_KEY!, {
+  environment: 'sandbox',        // 'sandbox' (default) | 'production'
   timeoutMs: 15_000,             // per-request timeout (default 15s)
   retryAttempts: 3,              // retries on network errors / 429 (default 3)
   webhookSecret: 'whsec_...',    // enables liqo.webhooks.verify()
   debug: false,                  // logs requests/responses when true
-  // baseUrl / checkoutBaseUrl can be overridden for self-hosted or staging
+  // baseUrl can be overridden to point at a specific deployment, e.g. the Testnet gateway
 });
 ```
 
-**Base URLs** (defaults): `sandbox` → `http://localhost:3000`, `production` → `https://api.liqo.network`. Override with `baseUrl` if you point at a different environment.
+Set `baseUrl` to the gateway you were given for Testnet. Only Testnet is available in this release; do not point the SDK at a production deployment.
 
-> **Note on domains:** Liqo uses the `liqo.network` domain across the board — API, hosted checkout, dashboard, and marketing site. Confirm the correct base URL for your account in your dashboard.
+## Converting XLM and USDC
 
-## Creating Payments
+`liqo.convert(params)` maps to `POST /convert`.
 
-`liqo.pay(params)` is the recommended entry point. It validates input, creates a hosted checkout session, and returns the URL to redirect your customer to.
-
-```ts
-const checkout = await liqo.pay({
-  amount: 15000,
-  fromCurrency: 'NGN',
-  toAsset: 'USDC',
-  toWallet: 'G...RECIPIENT',
-  payerEmail: 'customer@example.com',
-  targetChain: 'stellar',        // 'stellar' | 'solana' | 'ethereum'
-  method: 'bank_transfer',       // optional: 'bank_transfer' | 'card'
-  successUrl: 'https://yourapp.com/success',
-  cancelUrl: 'https://yourapp.com/cancel',
-  expiresInMinutes: 30,          // optional (5–1440)
-  metadata: { orderId: 'ord_123' },
-  idempotencyKey: 'ord_123',     // optional; safe retries
-});
-```
-
-**Supported values** (from the Liqo contract):
-
-| Field | Accepted values |
+| Field | Rules |
 |---|---|
-| `fromCurrency` | `NGN`, `GHS`, `ZAR`, `USD`, `EUR`, `GBP` |
-| `toAsset` | `USDC`, `USDT`, `XLM`, `ETH`, `BTC`, `SOL` |
-| `targetChain` | `stellar`, `solana`, `ethereum` |
-| `method` | `bank_transfer`, `card` |
+| `fromAsset`, `toAsset` | `XLM` or `USDC` only, and they must differ. XLM→XLM or USDC→USDC is refused with `VALIDATION_ERROR` (HTTP 400), and the SDK refuses it before any request. |
+| `amount` | String or number, up to 7 decimal places. |
+| `recipientWallet` | Stellar Testnet address. |
 
-The wallet is validated client-side against the target chain before the request is sent.
+The result (`FirmConversion`) contains `transactionId`, a firm `quote` (`estimatedOutput`, `minimumOutput`, `fee`, `expiresAt`, …) and `deposit` (`address`, `memo`, `asset`, `amount`, `expiresAt`).
 
-## Hosted Checkout
+### States and held deposits
 
-Under the hood, `pay()` calls `checkout.sessions.create()`. You can also call it directly with the canonical request shape:
+Read `state`, not `status`. Only `completed` means the recipient was paid.
 
-```ts
-const checkout = await liqo.checkout.sessions.create({
-  fromAsset: 'NGN',
-  toAsset: 'USDC',
-  amount: 15000,
-  recipientWallet: 'G...RECIPIENT',
-  payerEmail: 'customer@example.com',
-  targetChain: 'stellar',
-  successUrl: 'https://yourapp.com/success',
-  cancelUrl: 'https://yourapp.com/cancel',
-});
+| `state` | Meaning |
+|---|---|
+| `awaiting_deposit` | Waiting for your deposit |
+| `expired` | Quote or deposit window passed |
+| `processing` / `verifying` | Deposit received; converting or confirming delivery |
+| `held` | A deposit arrived but was **not** converted; see `heldReason` |
+| `completed` | Delivered |
+| `failed` | Failed |
 
-// Later, look up the session by its public token:
-const session = await liqo.checkout.sessions.retrieve(checkout.session.token);
-console.log(session.status); // created | active | completed | expired | cancelled
-```
+| `heldReason` | Cause |
+|---|---|
+| `wrong_amount` | Amount differs from the quote |
+| `quote_expired` | Deposit arrived after the quote expired |
+| `no_quote` | No matching quote found |
+| `payout_unavailable` | Payout could not be made |
 
-`create()` maps to `POST /checkout/sessions`; `retrieve()` maps to `GET /checkout/sessions/:token`. See [docs/CHECKOUT.md](./docs/CHECKOUT.md).
+`heldReason` is `null` unless `state` is `held`. Held funds are **not refunded automatically**; they are handled manually. `waitForCompletion()` returns as soon as a transaction is held, since waiting longer will not change it.
+
+## Not available in this release
+
+These methods exist in the SDK for later releases but **do not work against the current Testnet deployment**:
+
+- `liqo.pay()`, `liqo.payAndConfirm()` and `liqo.checkout.sessions.*` (hosted checkout)
+- Fiat currencies (NGN, GHS, ZAR, USD, EUR, …)
+- Assets other than XLM and USDC, and chains other than Stellar
+- Payouts
+
+Do not build against them yet. Their return types and behaviour may change.
 
 ## Quotes
 
-Estimate output, fees, and expiry before creating a payment.
+Estimate output, fees, and expiry before converting.
 
 ```ts
 const quote = await liqo.quote({
-  amount: 15000,
-  fromCurrency: 'NGN',
+  amount: '2',
+  fromCurrency: 'XLM',
   toAsset: 'USDC',
   targetChain: 'stellar',
 });
@@ -193,7 +187,7 @@ const quote = await liqo.quote({
 console.log(quote.estimatedOutput, quote.fee, quote.expiresAt);
 ```
 
-Maps to `GET /quote`. Quotes are read-only — the SDK never falls back to a side-effecting endpoint if a quote fails.
+Maps to `GET /quote`. Quotes are read-only and are an estimate; the firm quote that binds a conversion comes from `convert()`.
 
 ## Transactions
 
@@ -201,7 +195,7 @@ Maps to `GET /quote`. Quotes are read-only — the SDK never falls back to a sid
 const tx = await liqo.transactions.retrieve('tx_123');
 // liqo.getTransaction('tx_123') is an equivalent alias
 
-console.log(tx.status, tx.amount, tx.asset, tx.txHash);
+console.log(tx.state, tx.heldReason, tx.txHash); // read `state`; only 'completed' means delivered
 
 // Poll until the transaction reaches a terminal state:
 const settled = await liqo.waitForCompletion('tx_123', { intervalMs: 2000, timeoutMs: 60_000 });
@@ -246,7 +240,7 @@ Every API error is thrown as a typed `LiqoApiError`; client-side/validation erro
 import { LiqoApiError, LiqoSdkError } from '@liqo/sdk';
 
 try {
-  await liqo.checkout.sessions.create(/* … */);
+  await liqo.convert(/* … */);
 } catch (err) {
   if (err instanceof LiqoSdkError) {
     // input/validation/network error raised by the SDK
@@ -264,7 +258,7 @@ See [docs/ERROR_HANDLING.md](./docs/ERROR_HANDLING.md) for the full error-code r
 The SDK is written in strict TypeScript and ships self-contained type definitions. Request/response types are derived at build time from Liqo's canonical `@liqo/contracts` and **bundled into the package** — so you get the exact enums and fields the API accepts with **no extra dependency to install**. `@liqo/sdk` has a single runtime dependency (`axios`).
 
 ```ts
-import type { PayParams, QuoteResponse, TransactionResponse, VerifiedLiqoWebhookEvent } from '@liqo/sdk';
+import type { ConvertParams, FirmConversion, HeldReason, QuoteResponse, TransactionResponse, VerifiedLiqoWebhookEvent } from '@liqo/sdk';
 ```
 
 ## Framework & Runtime Compatibility
@@ -290,15 +284,15 @@ Complete method-by-method reference: [docs/API_REFERENCE.md](./docs/API_REFERENC
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `liqo.pay(params)` | `POST /checkout/sessions` | Create a payment (hosted checkout) |
-| `liqo.checkout.sessions.create(params)` | `POST /checkout/sessions` | Create a checkout session |
-| `liqo.checkout.sessions.retrieve(token)` | `GET /checkout/sessions/:token` | Fetch a session by token |
+| `liqo.convert(params)` | `POST /convert` | Firm quote + deposit instructions (Testnet XLM ↔ USDC) |
 | `liqo.quote(params)` | `GET /quote` | Estimate output, fees, expiry |
 | `liqo.transactions.retrieve(id)` | `GET /transaction/:id` | Fetch a transaction |
 | `liqo.getTransaction(id)` | `GET /transaction/:id` | Alias of the above |
 | `liqo.waitForCompletion(id, opts?)` | `GET /transaction/:id` (poll) | Poll until terminal |
 | `liqo.webhooks.verify(params)` | — | Verify a signed webhook |
 | `liqo.on(event, handler)` | — | Observe `request`/`response`/`error` |
+
+`liqo.pay()` and `liqo.checkout.sessions.*` are not available in the current Testnet release (see [Not available in this release](#not-available-in-this-release)).
 
 ## Documentation
 
