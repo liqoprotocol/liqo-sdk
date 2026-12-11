@@ -13,6 +13,7 @@ export type {
   FirmQuote,
   DepositInstructions,
   TransactionState,
+  HeldReason,
   TransactionResponse,
   VerifiedLiqoWebhookEvent,
   VerifiedWebhookEvent,

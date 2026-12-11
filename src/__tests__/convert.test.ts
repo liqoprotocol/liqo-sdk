@@ -69,6 +69,26 @@ describe('transaction state', () => {
   });
 });
 
+describe('held deposits', () => {
+  const read = async (data: object) => {
+    http.get.mockResolvedValue({ data: { success: true, data: { id: 't1', ...data } } });
+    return client().getTransaction('t1');
+  };
+
+  it('reports why a deposit is held, and nothing is delivered', async () => {
+    const result = await read({ status: 'settling', state: 'held', held_reason: 'wrong_amount' });
+    expect(result).toMatchObject({ state: 'held', heldReason: 'wrong_amount', actualOutput: null, txHash: null });
+  });
+
+  it.each([
+    [{ status: 'settling', state: 'held', held_reason: 'something else' }],
+    [{ status: 'settling', state: 'held' }],
+    [{ status: 'executing', state: 'processing', held_reason: 'wrong_amount' }],
+  ])('gives no reason for %p', async data => {
+    expect((await read(data)).heldReason).toBeNull();
+  });
+});
+
 describe('error handling', () => {
   it.each([
     [429, 'RATE_LIMITED', true],

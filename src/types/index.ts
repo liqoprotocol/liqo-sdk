@@ -115,10 +115,15 @@ export interface FirmConversion {
  */
 export type TransactionState = 'awaiting_deposit' | 'expired' | 'processing' | 'verifying' | 'held' | 'completed' | 'failed';
 
+/** Why a received deposit was not converted. Only present while `state` is `held`. */
+export type HeldReason = 'wrong_amount' | 'quote_expired' | 'no_quote' | 'payout_unavailable';
+
 export interface TransactionResponse {
   transactionId: string;
   status: TransactionStatus | string;
   state: TransactionState;
+  /** The deposit arrived but will not be converted (state `held`); null otherwise. */
+  heldReason: HeldReason | null;
   /** Decimal strings; null when unknown, never zero. */
   amount: string | null;
   asset: string;

@@ -1,4 +1,4 @@
-import { QuoteResponse, TransactionResponse, TransactionState } from '../types';
+import { HeldReason, QuoteResponse, TransactionResponse, TransactionState } from '../types';
 
 interface LegacyPayResponse {
   transactionId: string;
@@ -42,6 +42,7 @@ function readAmount(record: Record<string, unknown>, ...keys: string[]): string 
   return readString(record, ...keys) ?? null;
 }
 
+const HELD_REASONS: HeldReason[] = ['wrong_amount', 'quote_expired', 'no_quote', 'payout_unavailable'];
 const STATES: TransactionState[] = ['awaiting_deposit', 'expired', 'processing', 'verifying', 'held', 'completed', 'failed'];
 
 function readEstimatedTime(record: Record<string, unknown>): number | undefined {
@@ -151,6 +152,7 @@ export function normalizeTransactionResponse(payload: unknown): TransactionRespo
     transactionId: readString(record, 'transaction_id', 'transactionId', 'id') ?? '',
     status,
     state,
+    heldReason: state === 'held' ? (HELD_REASONS.find(r => r === readString(record, 'held_reason', 'heldReason')) ?? null) : null,
     amount: readAmount(record, 'amount'),
     fee: readAmount(record, 'fee'),
     feeAsset: readString(record, 'feeAsset', 'fee_asset') ?? null,
