@@ -19,6 +19,7 @@ export async function convert(client: LiqoClientLike, params: ConvertParams): Pr
   for (const [name, value] of [['fromAsset', params.fromAsset], ['toAsset', params.toAsset]] as const) {
     if (value !== 'XLM' && value !== 'USDC') throw new LiqoSdkError(`${name} must be XLM or USDC`);
   }
+  if (params.fromAsset === params.toAsset) throw new LiqoSdkError('fromAsset and toAsset must be different');
   if (!STELLAR_ADDRESS.test(params.recipientWallet)) throw new LiqoSdkError('recipientWallet must be a Stellar address');
 
   const data = await client.post<any>(

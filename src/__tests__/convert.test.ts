@@ -40,6 +40,7 @@ describe('convert', () => {
     ['too many places', { amount: '1.00000001' }],
     ['an imprecise number', { amount: 0.1 + 0.2 }],
     ['an unsupported asset', { fromAsset: 'BTC' }],
+    ['the same asset on both sides', { fromAsset: 'USDC', toAsset: 'USDC' }],
     ['a bad wallet', { recipientWallet: 'nope' }],
   ])('refuses %s before calling the API', async (_name, change) => {
     await expect(client().convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWallet: wallet, ...change } as never)).rejects.toThrow();
