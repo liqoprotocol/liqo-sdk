@@ -14,12 +14,6 @@ function isLikelySolanaWallet(wallet: string): boolean {
   return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet);
 }
 
-function validateAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new LiqoSdkError('amount must be greater than 0');
-  }
-}
-
 function validateAsset(value: string, fieldName: string): void {
   if (typeof value !== 'string' || value.trim().length < 2) {
     throw new LiqoSdkError(`${fieldName} is required`);

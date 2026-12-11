@@ -22,7 +22,7 @@ export async function convert(client: LiqoClientLike, params: ConvertParams): Pr
   if (params.fromAsset === params.toAsset) throw new LiqoSdkError('fromAsset and toAsset must be different');
   if (!STELLAR_ADDRESS.test(params.recipientWallet)) throw new LiqoSdkError('recipientWallet must be a Stellar address');
 
-  const data = await client.post<any>(
+  const data = await client.post<Omit<FirmConversion, "status" | "checkoutUrl"> & { checkout?: { statusToken?: string; path?: string } }>(
     '/convert',
     { fromAsset: params.fromAsset, toAsset: params.toAsset, amount, recipientWallet: params.recipientWallet, targetChain: 'stellar', metadata: params.metadata },
     { retry: false }
@@ -36,7 +36,7 @@ export async function convert(client: LiqoClientLike, params: ConvertParams): Pr
     quote: data.quote,
     deposit: data.deposit,
     checkoutUrl: token
-      ? `${client.checkoutBaseUrl.replace(/\/+$/, '')}${data.checkout.path}?token=${encodeURIComponent(token)}`
+      ? `${client.checkoutBaseUrl.replace(/\/+$/, '')}${data.checkout?.path}?token=${encodeURIComponent(token)}`
       : undefined,
   };
 }
