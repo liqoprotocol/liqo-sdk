@@ -24,14 +24,9 @@ npm install
 
 The **published** SDK has no dependency on `@liqo/contracts` — the referenced contract types are inlined into a self-contained `dist/index.d.ts` at build time. But to **build/test the SDK from source**, the canonical contracts must be resolvable, because they are the single source of truth for the types.
 
-Requirements for a local build:
+The contract types come from the published `@liqo/contracts` package, a development dependency of the SDK. `npm install` fetches it, so no sibling checkout is needed. The SDK build inlines the types it uses into `dist/index.d.ts`, so users of the SDK do not need the package.
 
-1. Check out [`liqo-platform`](https://github.com/liqoprotocol/liqo-platform) as a **sibling** directory: `../liqo-platform`.
-2. Build `@liqo/contracts` there (e.g. `npm run build --workspace=packages/contracts`) so its `dist/` exists.
-
-Resolution during build/test is configured via `tsconfig.json` `paths` and `jest.config.js` `moduleNameMapper` pointing at `../liqo-platform/packages/contracts/dist`. **Do not add `@liqo/contracts` back to `package.json` dependencies** — that reintroduces a `file:` dependency and breaks npm publication.
-
-CI must check out `liqo-platform` and build its contracts before building/testing the SDK.
+To pick up a newer contract, publish a new `@liqo/contracts` version from `liqo-platform` and raise the version here.
 
 Common scripts:
 

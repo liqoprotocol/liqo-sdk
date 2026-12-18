@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 The 2.0 line aligns the SDK with Liqo's canonical contract layer and the hosted-checkout payment model.
 
+### Changed since the 2.0 draft
+- `TransactionResponse.heldReason` (`wrong_amount`, `quote_expired`, `no_quote`, `payout_unavailable`, or `null`) says why a received deposit was not converted. It is set only while `state` is `held`. New exported type `HeldReason`.
+- Added `LiqoUnavailableError`, `LiqoProviderUnavailableError` and `LiqoUnsupportedProviderError`.
+- A `success: false` response is now thrown even when the HTTP status is 2xx.
+- Removed a stale local dependency from the lockfile so `npm ci` works.
+
 ### Added
 - `liqo.pay(params)` — create a payment via hosted checkout in one call.
 - `liqo.checkout.sessions.create()` / `liqo.checkout.sessions.retrieve(token)`.

@@ -2,6 +2,7 @@ import { getTransaction as getTransactionMethod } from './methods/getTransaction
 import { createCheckoutSession, retrieveCheckoutSession } from './methods/checkout';
 import { pay as payMethod } from './methods/pay';
 import { quote as quoteMethod } from './methods/quote';
+import { convert as convertMethod } from './methods/convert';
 import {
   LiqoErrorEvent,
   LiqoEventName,
@@ -10,6 +11,8 @@ import {
   LiqoResponseEvent,
   PayParams,
   PayResponse,
+  ConvertParams,
+  FirmConversion,
   QuoteParams,
   QuoteResponse,
   RequestOptions,
@@ -146,6 +149,11 @@ export class Liqo implements LiqoClientLike {
     return quoteMethod(this, params);
   }
 
+  /** A firm quote and deposit instructions for XLM and USDC on Stellar. */
+  convert(params: ConvertParams): Promise<FirmConversion> {
+    return convertMethod(this, params);
+  }
+
   getTransaction(transactionId: string): Promise<TransactionResponse> {
     return getTransactionMethod(this, transactionId);
   }
@@ -176,7 +184,8 @@ export class Liqo implements LiqoClientLike {
 
     while (Date.now() - startedAt < timeoutMs) {
       const transaction = await this.getTransaction(transactionId);
-      if (isTerminalStatus(transaction.status)) {
+      // Held money waits for a person; polling will not change it.
+      if (isTerminalStatus(transaction.status) || transaction.state === 'held') {
         return transaction;
       }
 

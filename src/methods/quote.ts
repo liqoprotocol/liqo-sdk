@@ -1,6 +1,7 @@
 import { QuoteParams, QuoteResponse } from '../types';
 import { normalizeQuoteResponse } from '../utils/normalize';
 import { validateQuoteParams } from '../utils/validate';
+import { toAmount } from '../utils/amount';
 import { LiqoClientLike } from '../client';
 
 export async function quote(client: LiqoClientLike, params: QuoteParams): Promise<QuoteResponse> {
@@ -9,7 +10,7 @@ export async function quote(client: LiqoClientLike, params: QuoteParams): Promis
     query: {
       fromAsset: params.fromCurrency,
       toAsset: params.toAsset,
-      amount: params.amount,
+      amount: toAmount(params.amount),
       targetChain: params.targetChain,
     },
   });

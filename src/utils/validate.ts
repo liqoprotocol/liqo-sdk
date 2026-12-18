@@ -1,3 +1,4 @@
+import { toAmount } from './amount';
 import { PayParams, QuoteParams } from '../types';
 import { LiqoSdkError } from './request';
 
@@ -11,12 +12,6 @@ function isLikelyEthereumWallet(wallet: string): boolean {
 
 function isLikelySolanaWallet(wallet: string): boolean {
   return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet);
-}
-
-function validateAmount(amount: number): void {
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new LiqoSdkError('amount must be greater than 0');
-  }
 }
 
 function validateAsset(value: string, fieldName: string): void {
@@ -43,7 +38,7 @@ function validateUrl(value: string | undefined, fieldName: string): void {
 }
 
 export function validateQuoteParams(params: QuoteParams): void {
-  validateAmount(params.amount);
+  toAmount(params.amount);
   validateAsset(params.fromCurrency, 'fromCurrency');
   validateAsset(params.toAsset, 'toAsset');
 }

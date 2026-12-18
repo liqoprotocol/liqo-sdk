@@ -10,6 +10,14 @@ import {
   SuccessEnvelope,
 } from '../types';
 
+type ApiErrorOptions = { statusCode?: number; code?: string; requestId?: string; raw?: unknown };
+
+export interface ErrorDetails {
+  code: string;
+  message: string;
+  requestId?: string;
+}
+
 export class LiqoApiError extends Error {
   readonly statusCode?: number;
   readonly code?: string;
@@ -24,6 +32,66 @@ export class LiqoApiError extends Error {
     this.requestId = options.requestId;
     this.raw = options.raw;
   }
+}
+
+/**
+ * The API refused the request because Liqo cannot do it today. Nothing was
+ * charged, converted or created. Retrying will not change the answer.
+ */
+export class LiqoUnavailableError extends LiqoApiError {
+  /** The server's error body, always present (unlike `raw`, which needs debug). */
+  readonly details?: ErrorDetails;
+
+  constructor(message: string, options: ApiErrorOptions & { details?: ErrorDetails } = {}) {
+    super(message, options);
+    this.name = 'LiqoUnavailableError';
+    this.details = options.details;
+  }
+}
+
+/** `PROVIDER_UNAVAILABLE`: this payment provider or corridor is unavailable. */
+export class LiqoProviderUnavailableError extends LiqoUnavailableError {
+  declare readonly code: 'PROVIDER_UNAVAILABLE';
+
+  constructor(message: string, options: ApiErrorOptions & { details?: ErrorDetails } = {}) {
+    super(message, { ...options, code: 'PROVIDER_UNAVAILABLE' });
+    this.name = 'LiqoProviderUnavailableError';
+  }
+}
+
+/** `UNSUPPORTED_PROVIDER`: no enabled liquidity provider can serve the request. */
+export class LiqoUnsupportedProviderError extends LiqoUnavailableError {
+  declare readonly code: 'UNSUPPORTED_PROVIDER';
+
+  constructor(message: string, options: ApiErrorOptions & { details?: ErrorDetails } = {}) {
+    super(message, { ...options, code: 'UNSUPPORTED_PROVIDER' });
+    this.name = 'LiqoUnsupportedProviderError';
+  }
+}
+
+/** `CAPABILITY_DISABLED`: the operation (a payout, a rerun) is switched off. */
+export class LiqoCapabilityDisabledError extends LiqoUnavailableError {
+  declare readonly code: 'CAPABILITY_DISABLED';
+
+  constructor(message: string, options: ApiErrorOptions & { details?: ErrorDetails } = {}) {
+    super(message, { ...options, code: 'CAPABILITY_DISABLED' });
+    this.name = 'LiqoCapabilityDisabledError';
+  }
+}
+
+/** Builds the most specific error class for a server error code. */
+function apiError(message: string, options: ApiErrorOptions & { details?: ErrorDetails }): LiqoApiError {
+  const { details: _details, ...base } = options;
+  if (base.code === 'PROVIDER_UNAVAILABLE') return new LiqoProviderUnavailableError(message, options);
+  if (base.code === 'UNSUPPORTED_PROVIDER') return new LiqoUnsupportedProviderError(message, options);
+  if (base.code === 'CAPABILITY_DISABLED') return new LiqoCapabilityDisabledError(message, options);
+  return new LiqoApiError(message, base);
+}
+
+function readDetails(body: unknown): ErrorDetails | undefined {
+  if (!isErrorEnvelope(body)) return undefined;
+  const { code, message, requestId } = body.error;
+  return { code, message, requestId };
 }
 
 export class LiqoSdkError extends LiqoApiError {
@@ -164,6 +232,11 @@ export function createRequester(config: {
             ? await http.get<T>(url, requestConfig)
             : await http.post<T>(url, body, requestConfig);
         debugLog(`Response ${method.toUpperCase()} ${url}`, response.data);
+        // A failure body is a failure whatever the HTTP status says.
+        if (isErrorEnvelope(response.data)) {
+          const { code, message, requestId } = response.data.error;
+          throw apiError(message, { code, requestId, details: readDetails(response.data) });
+        }
         config.emit.response({
           method: method.toUpperCase() as 'GET' | 'POST',
           path: url,
@@ -172,6 +245,7 @@ export function createRequester(config: {
         });
         return unwrapResponse<T>(response.data);
       } catch (error) {
+        if (error instanceof LiqoApiError) throw error;
         if (axios.isAxiosError<BackendErrorShape | ErrorEnvelope>(error)) {
           debugLog(`Error ${method.toUpperCase()} ${url}`, {
             attempt,
@@ -186,16 +260,17 @@ export function createRequester(config: {
             attempt,
           });
 
-          if (shouldRetry(error) && attempt < config.retryAttempts) {
+          if (options?.retry !== false && shouldRetry(error) && attempt < config.retryAttempts) {
             await sleep(300 * 2 ** (attempt - 1));
             continue;
           }
 
-          throw new LiqoApiError(formatErrorMessage(error), {
+          throw apiError(formatErrorMessage(error), {
             statusCode: error.response?.status,
             code: readErrorCode(error),
             requestId: readRequestId(error),
             raw: config.debug ? error.response?.data ?? error : undefined,
+            details: readDetails(error.response?.data),
           });
         }
 
@@ -227,4 +302,16 @@ export function createRequester(config: {
       return request<T>('post', path, body, options);
     },
   };
+}
+
+/**
+ * Whether the same request may reasonably be sent again later. It says nothing
+ * about whether an earlier attempt had an effect: for convert(), check your
+ * transactions first.
+ */
+export function isRetryable(error: unknown): boolean {
+  if (!(error instanceof LiqoApiError)) return false;
+  const { statusCode, code } = error as { statusCode?: number; code?: string };
+  if (code === 'CAPABILITY_DISABLED' || code === 'UNSUPPORTED_PROVIDER' || code === 'UNSUPPORTED_PAIR') return false;
+  return statusCode === undefined || [429, 502, 503, 504].includes(statusCode);
 }
