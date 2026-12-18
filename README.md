@@ -100,6 +100,8 @@ console.log(tx.state, tx.heldReason);
 
 Send the **exact** amount, in the **right asset**, with the **memo**, before the quote expires. Anything else is held, not converted.
 
+The memo must be sent as a Stellar **ID memo** (`deposit.memoType` is `'id'`), for example `Memo.id(deposit.memo)` with `@stellar/stellar-sdk`. The same digits sent as a text memo are held.
+
 ## Authentication
 
 Liqo authenticates with an **API key** sent as a Bearer token. You pass it when constructing the client; the SDK attaches it to every request. `convert()` needs a project key with the `transactions.write` scope.

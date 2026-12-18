@@ -96,6 +96,8 @@ export interface DepositInstructions {
   network: 'stellar';
   address: string;
   memo: string;
+  /** Stellar memo type to send `memo` as. A text memo is held, not converted. */
+  memoType?: 'id';
   asset: string;
   assetIssuer: string | null;
   amount: string;
