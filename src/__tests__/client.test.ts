@@ -144,6 +144,18 @@ describe('Liqo SDK Sprint 7', () => {
     });
   });
 
+  it('accepts fromAsset as the source asset, like convert()', async () => {
+    mockHttp.get.mockResolvedValueOnce({ data: { success: true, data: { fromAsset: 'XLM', toAsset: 'USDC', inputAmount: '5', estimatedOutput: '10', fee: '0.35', expiresAt: '2099-01-01T00:00:00.000Z' } } });
+    const liqo = new Liqo('sk_test_123');
+    await liqo.quote({ fromAsset: 'XLM', toAsset: 'USDC', amount: '5' });
+    expect(String(mockHttp.get.mock.calls.at(-1)![0])).toContain('fromAsset=XLM');
+  });
+
+  it('refuses a quote when fromAsset and fromCurrency disagree', async () => {
+    const liqo = new Liqo('sk_test_123');
+    await expect(liqo.quote({ fromAsset: 'XLM', fromCurrency: 'USDC', toAsset: 'USDC', amount: '5' })).rejects.toThrow('must match');
+  });
+
   it('does not fall back to /convert when quote fails', async () => {
     mockHttp.get.mockRejectedValueOnce({
       isAxiosError: true,
