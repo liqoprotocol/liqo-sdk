@@ -16,6 +16,7 @@ The 2.0 line aligns the SDK with Liqo's canonical contract layer and the hosted-
 - Removed a stale local dependency from the lockfile so `npm ci` works.
 
 ### Added
+- `convert()` accepts `recipientWalletId` (a saved receiving wallet). `recipientWallet` is now optional too; send neither to use the account's default receiving wallet. A raw address must match a saved wallet.
 - `liqo.pay(params)` — create a payment via hosted checkout in one call.
 - `liqo.checkout.sessions.create()` / `liqo.checkout.sessions.retrieve(token)`.
 - `liqo.webhooks.verify({ payload, headers })` — signed webhook verification with timestamp/replay protection.
