@@ -20,11 +20,12 @@ export async function convert(client: LiqoClientLike, params: ConvertParams): Pr
     if (value !== 'XLM' && value !== 'USDC') throw new LiqoSdkError(`${name} must be XLM or USDC`);
   }
   if (params.fromAsset === params.toAsset) throw new LiqoSdkError('fromAsset and toAsset must be different');
-  if (!STELLAR_ADDRESS.test(params.recipientWallet)) throw new LiqoSdkError('recipientWallet must be a Stellar address');
+  if (params.recipientWallet !== undefined && !STELLAR_ADDRESS.test(params.recipientWallet)) throw new LiqoSdkError('recipientWallet must be a Stellar address');
+  if (params.recipientWalletId !== undefined && !params.recipientWalletId.trim()) throw new LiqoSdkError('recipientWalletId must not be empty');
 
   const data = await client.post<Omit<FirmConversion, "status" | "checkoutUrl"> & { checkout?: { statusToken?: string; path?: string } }>(
     '/convert',
-    { fromAsset: params.fromAsset, toAsset: params.toAsset, amount, recipientWallet: params.recipientWallet, targetChain: 'stellar', metadata: params.metadata },
+    { fromAsset: params.fromAsset, toAsset: params.toAsset, amount, recipientWalletId: params.recipientWalletId, recipientWallet: params.recipientWallet, targetChain: 'stellar', metadata: params.metadata },
     { retry: false }
   );
   if (!data?.deposit?.memo || !data?.quote?.quoteId) throw new LiqoSdkError('The response did not contain a firm quote');

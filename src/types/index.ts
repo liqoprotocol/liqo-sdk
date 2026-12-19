@@ -73,7 +73,11 @@ export interface ConvertParams {
   fromAsset: 'XLM' | 'USDC';
   toAsset: 'XLM' | 'USDC';
   amount: string | number;
-  recipientWallet: string;
+  /** ID of a saved receiving wallet. Preferred. */
+  recipientWalletId?: string;
+  /** A raw address. The platform accepts it only when it matches a saved receiving wallet. */
+  recipientWallet?: string;
+  /** Send neither to use the account's default receiving wallet. */
   metadata?: Record<string, unknown>;
 }
 

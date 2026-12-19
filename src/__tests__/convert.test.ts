@@ -30,6 +30,23 @@ describe('convert', () => {
     expect(result.checkoutUrl).toBe('https://checkout.liqo.network/convert/t1?token=a.b');
   });
 
+  it('sends recipientWalletId and needs no address', async () => {
+    http.post.mockResolvedValue({ data: response });
+    await client().convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWalletId: 'wallet-id-1' });
+    expect(http.post.mock.calls[0]![1]).toMatchObject({ recipientWalletId: 'wallet-id-1' });
+  });
+
+  it('can send neither, so the account default wallet is used', async () => {
+    http.post.mockResolvedValue({ data: response });
+    await client().convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2' });
+    expect(http.post.mock.calls[0]![1]).not.toHaveProperty('recipientWallet', expect.any(String));
+  });
+
+  it('refuses an empty recipientWalletId before calling the API', async () => {
+    await expect(client().convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWalletId: ' ' })).rejects.toThrow('recipientWalletId');
+    expect(http.post).not.toHaveBeenCalled();
+  });
+
   it('is never retried automatically', async () => {
     http.post.mockRejectedValue({ isAxiosError: true, message: 'socket hang up' });
     await expect(client().convert({ fromAsset: 'USDC', toAsset: 'XLM', amount: '2', recipientWallet: wallet })).rejects.toBeInstanceOf(LiqoApiError);
