@@ -181,7 +181,7 @@ Estimate output, fees, and expiry before converting.
 ```ts
 const quote = await liqo.quote({
   amount: '2',
-  fromCurrency: 'XLM',
+  fromAsset: 'XLM', // fromCurrency is accepted too
   toAsset: 'USDC',
   targetChain: 'stellar',
 });

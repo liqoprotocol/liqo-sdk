@@ -6,6 +6,7 @@ export type {
   CheckoutSessionCreateResponse,
   PayParams,
   PayResponse,
+  QuoteInput,
   QuoteParams,
   QuoteResponse,
   ConvertParams,
