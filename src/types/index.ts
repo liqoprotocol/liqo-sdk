@@ -22,6 +22,10 @@ export interface LiqoOptions {
   };
 }
 
+/** What `liqo.pay()` accepts: the source asset as `fromAsset`, or as the older `fromCurrency`. */
+export type PayInput = Omit<PayParams, 'fromCurrency'> &
+  ({ fromAsset: PayParams['fromCurrency']; fromCurrency?: PayParams['fromCurrency'] } | { fromCurrency: PayParams['fromCurrency']; fromAsset?: PayParams['fromCurrency'] });
+
 export interface PayParams {
   amount: number;
   fromCurrency: CreateCheckoutSessionRequest['fromAsset'];
@@ -65,6 +69,8 @@ export interface QuoteParams {
 export type PayResponse = CheckoutSessionCreateResponse;
 
 export interface QuoteResponse {
+  /** The source asset, under the name the requests use. Same value as `fromCurrency`. */
+  fromAsset: string;
   fromCurrency: string;
   toAsset: string;
   /** Decimal strings. This quote is indicative: only convert() returns a firm one. */
@@ -84,7 +90,8 @@ export interface ConvertParams {
   recipientWalletId?: string;
   /** A raw address. The platform accepts it only when it matches a saved receiving wallet. */
   recipientWallet?: string;
-  /** Send neither to use the account's default receiving wallet. */
+  /** Reuse the same value when you repeat a request, so it cannot create a second transaction. */
+  idempotencyKey?: string;
   metadata?: Record<string, unknown>;
 }
 

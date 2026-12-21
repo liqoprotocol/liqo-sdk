@@ -9,7 +9,7 @@ import {
   LiqoOptions,
   LiqoRequestEvent,
   LiqoResponseEvent,
-  PayParams,
+  PayInput,
   PayResponse,
   ConvertParams,
   FirmConversion,
@@ -141,7 +141,7 @@ export class Liqo implements LiqoClientLike {
     };
   }
 
-  pay(params: PayParams): Promise<PayResponse> {
+  pay(params: PayInput): Promise<PayResponse> {
     return payMethod(this, params);
   }
 
@@ -159,7 +159,7 @@ export class Liqo implements LiqoClientLike {
   }
 
   async payAndWait(
-    params: PayParams,
+    params: PayInput,
     options: { intervalMs?: number; timeoutMs?: number } = {}
   ): Promise<TransactionResponse> {
     void params;
@@ -168,7 +168,7 @@ export class Liqo implements LiqoClientLike {
   }
 
   async payAndConfirm(
-    params: PayParams,
+    params: PayInput,
     options: { intervalMs?: number; timeoutMs?: number } = {}
   ): Promise<TransactionResponse> {
     return this.payAndWait(params, options);

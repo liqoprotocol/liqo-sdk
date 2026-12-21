@@ -11,8 +11,9 @@ const STELLAR_ADDRESS = /^G[A-Z2-7]{55}$/;
  * before the quote expires: sending it is how the quote is accepted, and a quote
  * is used at most once.
  *
- * The request is never retried automatically: if it fails without a response,
- * check your transactions before asking again.
+ * The request is never retried automatically. If it fails without a response, repeat
+ * it with the same `idempotencyKey`: the platform then returns the first result instead
+ * of creating a second transaction. Without a key, check your transactions first.
  */
 export async function convert(client: LiqoClientLike, params: ConvertParams): Promise<FirmConversion> {
   const amount = toAmount(params.amount);
@@ -26,7 +27,7 @@ export async function convert(client: LiqoClientLike, params: ConvertParams): Pr
   const data = await client.post<Omit<FirmConversion, "status" | "checkoutUrl"> & { checkout?: { statusToken?: string; path?: string } }>(
     '/convert',
     { fromAsset: params.fromAsset, toAsset: params.toAsset, amount, recipientWalletId: params.recipientWalletId, recipientWallet: params.recipientWallet, targetChain: 'stellar', metadata: params.metadata },
-    { retry: false }
+    { retry: false, idempotencyKey: params.idempotencyKey }
   );
   if (!data?.deposit?.memo || !data?.quote?.quoteId) throw new LiqoSdkError('The response did not contain a firm quote');
 

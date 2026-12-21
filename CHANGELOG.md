@@ -5,6 +5,13 @@ All notable changes to `@liqo/sdk` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] — 2026-12-21
+
+### Added
+- `pay()` accepts `fromAsset`; `fromCurrency` still works. New exported type `PayInput`.
+- Quote responses include `fromAsset` beside `fromCurrency`.
+- `convert()` accepts `idempotencyKey`. It prevents a second transaction on platforms that support the header.
+
 ## [2.0.1] — 2026-12-21
 
 ### Added
