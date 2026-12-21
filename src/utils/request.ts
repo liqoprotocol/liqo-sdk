@@ -200,7 +200,7 @@ export function createRequester(config: {
       'Content-Type': 'application/json',
       'X-Liqo-Version': '2',
       'X-Liqo-SDK': 'js/2.x',
-      'User-Agent': '@liqo/sdk/2.0.0',
+      'User-Agent': '@liqo/sdk/2.1.0',
     },
   });
 

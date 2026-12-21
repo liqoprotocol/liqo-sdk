@@ -127,6 +127,7 @@ export function normalizeQuoteResponse(payload: unknown): QuoteResponse {
   const record = asRecord(payload);
 
   return {
+    fromAsset: readString(record, 'from_asset', 'fromAsset') ?? '',
     fromCurrency: readString(record, 'from_asset', 'fromAsset') ?? '',
     toAsset: readString(record, 'to_asset', 'toAsset', 'destination_asset', 'destinationAsset') ?? '',
     inputAmount: readAmount(record, 'input_amount', 'inputAmount', 'amount') ?? '',

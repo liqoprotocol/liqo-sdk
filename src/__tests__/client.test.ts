@@ -353,3 +353,26 @@ describe('Liqo SDK Sprint 7', () => {
     });
   });
 });
+
+describe('2.1.0 additions', () => {
+  beforeEach(() => jest.clearAllMocks());
+  const created = { data: { success: true, data: { transactionId: 'tx_1', quote: { quoteId: 'q' }, deposit: { memo: '1' } } } };
+
+  it('sends the caller\'s idempotencyKey with convert()', async () => {
+    mockHttp.post.mockResolvedValue(created);
+    await new Liqo('sk_test_123').convert({ fromAsset: 'XLM', toAsset: 'USDC', amount: '5', idempotencyKey: 'order-42' });
+    expect(mockHttp.post.mock.calls[0]![2]).toEqual({ headers: { 'Idempotency-Key': 'order-42' } });
+  });
+
+  it('accepts fromAsset on pay()', async () => {
+    mockHttp.post.mockResolvedValueOnce({ data: { success: true, data: { checkoutUrl: 'u', session: publicSession } } });
+    const { recipientWallet, ...rest } = createParams;
+    await new Liqo('sk_test_123').pay({ ...rest, toWallet: recipientWallet });
+    expect(mockHttp.post.mock.calls[0]![1]).toMatchObject({ fromAsset: 'NGN' });
+  });
+
+  it('returns fromAsset on a quote', async () => {
+    mockHttp.get.mockResolvedValueOnce({ data: { success: true, data: { fromAsset: 'XLM', toAsset: 'USDC' } } });
+    await expect(new Liqo('sk_test_123').quote({ fromAsset: 'XLM', toAsset: 'USDC', amount: '5' })).resolves.toMatchObject({ fromAsset: 'XLM', fromCurrency: 'XLM' });
+  });
+});
