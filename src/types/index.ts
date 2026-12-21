@@ -47,6 +47,13 @@ export interface CheckoutSessionCreateResponse {
   session: PublicCheckoutSession;
 }
 
+/**
+ * What `liqo.quote()` accepts. Send the source asset as `fromAsset` (the same name `convert()` uses)
+ * or as `fromCurrency`; if you send both they must match.
+ */
+export type QuoteInput = Omit<QuoteParams, 'fromCurrency'> &
+  ({ fromAsset: string; fromCurrency?: string } | { fromCurrency: string; fromAsset?: string });
+
 export interface QuoteParams {
   /** Prefer a decimal string. */
   amount: string | number;

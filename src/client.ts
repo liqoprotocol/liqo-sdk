@@ -13,7 +13,7 @@ import {
   PayResponse,
   ConvertParams,
   FirmConversion,
-  QuoteParams,
+  QuoteInput,
   QuoteResponse,
   RequestOptions,
   TransactionResponse,
@@ -145,7 +145,7 @@ export class Liqo implements LiqoClientLike {
     return payMethod(this, params);
   }
 
-  quote(params: QuoteParams): Promise<QuoteResponse> {
+  quote(params: QuoteInput): Promise<QuoteResponse> {
     return quoteMethod(this, params);
   }
 
